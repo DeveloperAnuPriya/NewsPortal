@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>News Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">📰 News<span>Portal</span></a>
+    <ul class="nav-links">
+        <li><a th:href="@{/news}">All News</a></li>
+        <li><a th:href="@{/news/add}">+ Add News</a></li>
+        <li><a th:href="@{/categories}">Categories</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="layout">
+
+        <div class="sidebar">
+            <div class="sidebar-box">
+                <h3>Categories</h3>
+                <ul>
+                    <li>
+                        <a th:href="@{/news}"
+                           th:classappend="${selectedCategory == null} ? 'active' : ''">
+                           All News
+                        </a>
+                    </li>
+                    <li th:each="cat : ${categories}">
+                        <a th:href="@{/news/category/{id}(id=${cat.id})}"
+                           th:text="${cat.name}"
+                           th:classappend="${selectedCategory != null
+                                            and selectedCategory.id == cat.id} ? 'active' : ''">
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="top-bar">
+                <h1 class="page-title"
+                    th:text="${selectedCategory != null}
+                              ? ${selectedCategory.name} + ' News'
+                              : 'Latest News'">
+                    Latest News
+                </h1>
+                <a th:href="@{/news/add}" class="btn btn-primary">+ Add Article</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(newsList)}" class="empty">
+                No articles found. <a th:href="@{/news/add}">Add the first one!</a>
+            </div>
+
+            <div class="news-grid">
+                <div class="news-card" th:each="news : ${newsList}">
+                    <span class="category-badge"
+                          th:text="${news.category != null} ? ${news.category.name} : 'Uncategorized'">
+                    </span>
+                    <h2>
+                        <a th:href="@{/news/view/{id}(id=${news.id})}"
+                           th:text="${news.title}">Title</a>
+                    </h2>
+                    <div class="meta">
+                        <span th:if="${news.author != null and !news.author.isEmpty()}">
+                            ✍️ <span th:text="${news.author}"></span> &nbsp;|&nbsp;
+                        </span>
+                        🕐 <span th:text="${#temporals.format(news.publishedAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    </div>
+                    <p class="excerpt"
+                       th:text="${#strings.length(news.content) > 150}
+                                 ? ${#strings.substring(news.content, 0, 150) + '...'}
+                                 : ${news.content}">
+                    </p>
+                    <div class="card-actions">
+                        <a th:href="@{/news/view/{id}(id=${news.id})}" class="btn btn-outline">Read More</a>
+                        <a th:href="@{/news/edit/{id}(id=${news.id})}" class="btn btn-warning">Edit</a>
+                        <a th:href="@{/news/delete/{id}(id=${news.id})}" class="btn btn-danger"
+                           onclick="return confirm('Delete this article?')">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer> NewsPortal</footer>
+</body>
+</html>

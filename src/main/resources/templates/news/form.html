@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>News Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">📰 News<span>Portal</span></a>
+    <ul class="nav-links">
+        <li><a th:href="@{/news}">All News</a></li>
+        <li><a th:href="@{/news/add}">+ Add News</a></li>
+        <li><a th:href="@{/categories}">Categories</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <h1 class="page-title"
+        th:text="${news.id == null} ? 'Add New Article' : 'Edit Article'">
+    </h1>
+
+    <div class="form-card">
+        <form th:action="@{/news/save}" th:object="${news}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" th:field="*{title}" placeholder="Enter article title">
+                <div class="error-msg" th:if="${#fields.hasErrors('title')}"
+                     th:errors="*{title}"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Author</label>
+                <input type="text" th:field="*{author}" placeholder="Author name (optional)">
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select th:field="*{category}">
+                    <option value="">-- Select Category --</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}"
+                            th:selected="${news.category != null
+                                          and news.category.id == cat.id}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Content *</label>
+                <textarea th:field="*{content}"
+                          placeholder="Write the news article content here..."></textarea>
+                <div class="error-msg" th:if="${#fields.hasErrors('content')}"
+                     th:errors="*{content}"></div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn btn-primary">💾 Save Article</button>
+                <a th:href="@{/news}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer> NewsPortal</footer>
+</body>
+</html>

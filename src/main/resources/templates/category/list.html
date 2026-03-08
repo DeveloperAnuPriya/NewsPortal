@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Categories</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">📰 News<span>Portal</span></a>
+    <ul class="nav-links">
+        <li><a th:href="@{/news}">All News</a></li>
+        <li><a th:href="@{/news/add}">+ Add News</a></li>
+        <li><a th:href="@{/categories}">Categories</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="top-bar">
+        <h1 class="page-title">Manage Categories</h1>
+        <a th:href="@{/categories/add}" class="btn btn-primary">+ Add Category</a>
+    </div>
+
+    <div class="table-card">
+        <div th:if="${#lists.isEmpty(categories)}" class="empty">
+            No categories yet. <a th:href="@{/categories/add}">Create one!</a>
+        </div>
+
+        <table th:if="${!#lists.isEmpty(categories)}">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="cat, stat : ${categories}">
+                    <td th:text="${stat.index + 1}"></td>
+                    <td><strong th:text="${cat.name}"></strong></td>
+                    <td th:text="${cat.description != null} ? ${cat.description} : '-'"></td>
+                    <td>
+                        <a th:href="@{/categories/edit/{id}(id=${cat.id})}"
+                           class="btn btn-warning">Edit</a>
+                        <a th:href="@{/categories/delete/{id}(id=${cat.id})}"
+                           class="btn btn-danger"
+                           onclick="return confirm('Delete this category?')">Delete</a>
+                        <a th:href="@{/news/category/{id}(id=${cat.id})}"
+                           class="btn btn-outline">View News</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer> NewsPortal</footer>
+</body>
+</html>
